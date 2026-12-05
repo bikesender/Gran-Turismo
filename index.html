@@ -1,231 +1,827 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#071629">
-<title>Neon Coast: Vice Drive 3D</title>
-<style>
-:root{--cyan:#5cecff;--glass:rgba(4,17,34,.72)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071629;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:white;touch-action:none}
-#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#hud{position:fixed;inset:0;pointer-events:none}
-.topbar{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.brand{font-weight:900;letter-spacing:1.6px;font-size:clamp(11px,2.7vw,15px);text-shadow:0 2px 12px #00c8ff}
-.brand small{display:block;color:#a8eefa;font-size:9px;letter-spacing:3px;font-weight:600;margin-top:2px}
-.cluster{display:flex;gap:7px;align-items:flex-start}
-.speedbox{min-width:112px;text-align:center;padding:7px 13px 6px;border:1px solid rgba(115,235,255,.55);border-radius:13px;background:var(--glass);box-shadow:0 0 22px #00c8ff25;backdrop-filter:blur(10px)}
-.speed{font-size:27px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
-.unit{font-size:9px;color:#a4e8f4;letter-spacing:2px}
-.iconbtn{pointer-events:auto;border:1px solid #75eaff88;background:var(--glass);color:white;border-radius:12px;width:40px;height:40px;font-size:18px;backdrop-filter:blur(8px)}
-#hint{position:absolute;top:calc(env(safe-area-inset-top) + 75px);left:50%;transform:translateX(-50%);white-space:nowrap;color:#d7faff;font-size:11px;text-shadow:0 2px 8px #000;background:#07162980;padding:5px 10px;border-radius:20px}
-#controls{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 13px);height:145px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 15px;pointer-events:none}
-.steer{display:flex;gap:12px;align-items:flex-end}
-.pedals{display:flex;gap:10px;align-items:flex-end}
-.control{pointer-events:auto;border:1px solid #ffffff55;color:white;font-weight:900;display:flex;align-items:center;justify-content:center;user-select:none;touch-action:none;box-shadow:0 5px 18px #0006,inset 0 1px 0 #ffffff35;backdrop-filter:blur(7px)}
-.steer .control{width:64px;height:64px;border-radius:20px;background:#0a294dcc;font-size:28px}
-.pedals .control{border-radius:50%;width:68px;height:68px;font-size:12px;letter-spacing:.5px;flex-direction:column;gap:2px}
-#gas{width:78px;height:78px;background:linear-gradient(145deg,#13c878,#087a51);border-color:#a1ffd2}
-#brake{background:linear-gradient(145deg,#f04e61,#9e1d36);border-color:#ffb1ba}
-#nitro{width:58px;height:58px;background:linear-gradient(145deg,#1c9cff,#164cba);border-color:#a5dcff;font-size:10px}
-.control.active{filter:brightness(1.35);transform:scale(.96)}
-#toast{position:absolute;left:50%;bottom:175px;transform:translateX(-50%);font-size:12px;background:#061629c9;border:1px solid #67eaff66;border-radius:20px;padding:7px 13px;opacity:0;transition:opacity .2s;white-space:nowrap}
-#toast.show{opacity:1}
-#panel{position:absolute;inset:0;background:#020916b8;display:none;align-items:center;justify-content:center;pointer-events:auto;padding:20px;backdrop-filter:blur(8px)}
-.dialog{width:min(360px,100%);background:linear-gradient(145deg,#102b47f2,#071426f2);border:1px solid #69eaff88;border-radius:20px;padding:22px;box-shadow:0 20px 70px #0009}
-.dialog h2{margin:0 0 6px;font-size:21px;letter-spacing:1px}
-.dialog p{color:#b8d7e5;font-size:12px;line-height:1.6}
-.rowbtn{width:100%;padding:12px;margin-top:9px;border-radius:12px;border:1px solid #70e8ff77;background:#123957;color:white;font-weight:750;font-size:14px}
-.rowbtn.primary{background:linear-gradient(90deg,#00a9c7,#2877d9);border:0}
-#start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#07162955,#061329bb);pointer-events:auto;padding:22px}
-.startcard{text-align:center;width:min(420px,100%);padding:26px 20px;border-radius:24px;background:#06172bc9;border:1px solid #75eaff66;backdrop-filter:blur(12px);box-shadow:0 18px 70px #0008}
-.logo{font-size:clamp(26px,8vw,42px);font-weight:1000;line-height:1;letter-spacing:1px;text-shadow:0 0 22px #00cfff}
-.logo span{color:#ff70bd}
-.subtitle{font-size:10px;letter-spacing:4px;color:#a8eafa;margin:10px 0 16px}
-.startcard p{font-size:12px;color:#c1d9e8;line-height:1.7}
-#startBtn{pointer-events:auto;width:100%;border:0;border-radius:14px;padding:15px;background:linear-gradient(90deg,#00c7c9,#3979f5);color:white;font-weight:900;font-size:16px;margin-top:10px}
-#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#061629;color:#b9f5ff;z-index:5;font-size:13px;letter-spacing:2px}
-@media(min-width:800px){#controls{max-width:900px;margin:auto;height:160px}.steer .control{width:72px;height:72px}.pedals .control{width:76px;height:76px}#gas{width:88px;height:88px}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GT APEX 3D - 拟真赛车模拟器</title>
+    <style>
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0f19; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #fff; }
+        #canvas-container { width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 1; }
+
+        /* UI 通用面板 */
+        .glass-panel { background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+
+        /* 顶部/右上角浮动菜单 */
+        #top-bar { position: absolute; top: 15px; right: 15px; z-index: 10; display: flex; gap: 10px; align-items: center; padding: 8px 15px; }
+        .hud-btn { background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+        .hud-btn:hover { background: rgba(59, 130, 246, 0.8); border-color: #3b82f6; transform: translateY(-1px); }
+        .hud-btn.active { background: #3b82f6; border-color: #60a5fa; }
+
+        /* 小地图 */
+        #minimap-container { position: absolute; top: 75px; right: 15px; width: 140px; height: 140px; z-index: 10; overflow: hidden; border-radius: 50%; border: 2px solid rgba(255,255,255,0.2); }
+        #minimap { width: 100%; height: 100%; background: rgba(11, 15, 25, 0.85); }
+
+        /* 左下角：圈速与G值球 */
+        #telemetry-hud { position: absolute; bottom: 15px; left: 15px; z-index: 10; padding: 12px; width: 180px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
+        .telemetry-row { display: flex; justify-content: space-between; color: #94a3b8; }
+        .telemetry-val { color: #f8fafc; font-weight: 700; font-family: monospace; font-size: 14px; }
+        #g-ball-container { width: 60px; height: 60px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); margin: 4px auto 0 auto; position: relative; background: rgba(0,0,0,0.3); }
+        #g-dot { width: 8px; height: 8px; background: #ef4444; border-radius: 50%; position: absolute; top: 26px; left: 26px; box-shadow: 0 0 6px #ef4444; transition: transform 0.05s linear; }
+
+        /* 右下角：GT风格转速仪表盘 */
+        #dash-hud { position: absolute; bottom: 15px; right: 15px; z-index: 10; width: 200px; height: 120px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+        .speed-text { font-size: 32px; font-weight: 900; font-style: italic; color: #fff; font-family: monospace; text-shadow: 0 0 10px rgba(59,130,246,0.5); }
+        .speed-unit { font-size: 11px; color: #94a3b8; margin-left: 2px; font-style: normal; }
+        .gear-text { font-size: 20px; font-weight: 800; color: #38bdf8; background: rgba(56, 189, 248, 0.15); padding: 2px 10px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.3); }
+        #rpm-bar-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; position: relative; }
+        #rpm-bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #22c55e, #eab308, #ef4444); transition: width 0.05s linear; }
+
+        /* 手机横屏触控虚拟按键 */
+        #touch-controls { position: absolute; inset: 0; z-index: 8; pointer-events: none; display: flex; justify-content: space-between; align-items: flex-end; padding: 20px; }
+        .touch-group { pointer-events: auto; display: flex; gap: 15px; align-items: flex-end; }
+        .touch-btn { background: rgba(30, 41, 59, 0.6); border: 2px solid rgba(255, 255, 255, 0.25); color: #fff; width: 75px; height: 75px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; backdrop-filter: blur(4px); box-shadow: 0 6px 20px rgba(0,0,0,0.4); active-transform: scale(0.92); }
+        .touch-btn:active { background: rgba(59, 130, 246, 0.7); border-color: #60a5fa; }
+        .pedal-btn { width: 70px; height: 95px; border-radius: 14px; background: rgba(30, 41, 59, 0.65); border: 2px solid rgba(255, 255, 255, 0.25); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+        .pedal-btn#brake-btn { background: rgba(239, 68, 68, 0.3); border-color: rgba(239, 68, 68, 0.5); }
+        .pedal-btn#accel-btn { background: rgba(34, 197, 94, 0.3); border-color: rgba(34, 197, 94, 0.5); }
+
+        /* 虚拟方向盘 (左侧半圆滑动手柄) */
+        #steering-wheel-area { position: relative; width: 150px; height: 150px; border-radius: 50%; border: 2px dashed rgba(255,255,255,0.25); background: rgba(15, 23, 42, 0.3); display: flex; align-items: center; justify-content: center; touch-action: none; }
+        #steering-knob { width: 55px; height: 55px; background: radial-gradient(circle, #3b82f6 0%, #1d4ed8 100%); border-radius: 50%; border: 2px solid #fff; box-shadow: 0 4px 15px rgba(59,130,246,0.6); position: absolute; transition: transform 0.05s ease-out; }
+
+        /* 主菜单/车库全屏UI */
+        #menu-overlay { position: absolute; inset: 0; z-index: 100; background: radial-gradient(circle at center, #1e293b 0%, #0b0f19 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; transition: opacity 0.4s ease; }
+        .menu-title { font-size: 42px; font-weight: 900; font-style: italic; letter-spacing: 2px; margin-bottom: 5px; background: linear-gradient(45deg, #60a5fa, #3b82f6, #f43f5e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; }
+        .menu-subtitle { font-size: 14px; color: #94a3b8; letter-spacing: 6px; margin-bottom: 30px; text-transform: uppercase; }
+        .menu-section { width: 100%; max-width: 850px; margin-bottom: 25px; }
+        .menu-label { font-size: 14px; font-weight: 700; color: #cbd5e1; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .select-card { background: rgba(30, 41, 59, 0.6); border: 2px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 15px; cursor: pointer; transition: all 0.25s; text-align: left; }
+        .select-card:hover { border-color: #3b82f6; transform: translateY(-3px); background: rgba(30, 41, 59, 0.9); }
+        .select-card.selected { border-color: #3b82f6; background: rgba(59, 130, 246, 0.2); box-shadow: 0 0 20px rgba(59, 130, 246, 0.4); }
+        .select-card h3 { margin: 0 0 5px 0; font-size: 16px; color: #fff; }
+        .select-card p { margin: 0; font-size: 12px; color: #94a3b8; }
+        .start-btn { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: #fff; border: none; padding: 15px 50px; font-size: 18px; font-weight: 800; border-radius: 10px; cursor: pointer; letter-spacing: 2px; box-shadow: 0 10px 25px rgba(59,130,246,0.5); transition: all 0.2s; text-transform: uppercase; margin-top: 10px; }
+        .start-btn:hover { transform: scale(1.05); box-shadow: 0 15px 30px rgba(59,130,246,0.7); }
+
+        /* 倒计时覆盖层 */
+        #countdown-overlay { position: absolute; inset: 0; z-index: 50; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; font-size: 120px; font-weight: 900; font-style: italic; color: #fff; text-shadow: 0 0 30px rgba(59,130,246,0.8); pointer-events: none; }
+    </style>
 </head>
 <body>
-<canvas id="game"></canvas>
-<div id="loading">BUILDING YOUR COASTLINE…</div>
-<div id="hud">
- <div class="topbar">
-  <div class="brand">NEON COAST<small>VICE DRIVE 3D · FREE ROAM</small></div>
-  <div class="cluster">
-   <div class="speedbox"><div class="speed" id="speed">000</div><div class="unit">KM/H</div></div>
-   <button class="iconbtn" id="settingBtn" aria-label="设置">⚙</button>
-   <button class="iconbtn" id="fullBtn" aria-label="全屏">⛶</button>
-  </div>
- </div>
- <div id="hint">左侧转向 · 右侧油门 / 刹车 · 蓝色氮气</div>
- <div id="controls">
-  <div class="steer">
-   <button class="control" id="left" aria-label="左转">◀</button>
-   <button class="control" id="right" aria-label="右转">▶</button>
-  </div>
-  <div class="pedals">
-   <button class="control" id="nitro"><span>⚡</span><span>N₂O</span></button>
-   <button class="control" id="brake"><span>▼</span><span>BRAKE</span></button>
-   <button class="control" id="gas"><span>▲</span><span>GAS</span></button>
-  </div>
- </div>
- <div id="toast"></div>
- <div id="panel"><div class="dialog">
-  <h2>驾驶设置</h2><p>切换海岸线时段，或调整驾驶体验。</p>
-  <button class="rowbtn primary" id="timeBtn">切换：黄金日落 / 霓虹夜景</button>
-  <button class="rowbtn" id="headBtn">车头灯：开启</button>
-  <button class="rowbtn" id="closePanel">继续驾驶</button>
- </div></div>
- <div id="start"><div class="startcard">
-  <div class="logo">NEON <span>COAST</span></div><div class="subtitle">MIAMI · VICE DRIVE 3D</div>
-  <p>驶过棕榈大道、霓虹商业街与海滨沙滩。<br>没有任务，没有边界——只管享受海风。</p>
-  <p>手机：按住方向键平滑转向；按住油门加速。<br>电脑：WASD / 方向键驾驶，Shift 氮气，N 切换昼夜。</p>
-  <button id="startBtn">开始自由驾驶</button>
- </div></div>
-</div>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
-</script>
-<script type="module">
-import * as THREE from 'three';
-const canvas=document.querySelector('#game');
-let renderer,scene,camera,car,body,headLights=[],lampLights=[],particles=[];
-let night=false,lightsOn=true,started=false,toastTimer;
-const state={gas:false,brake:false,left:false,right:false,nitro:false,speed:0,steer:0,heading:0};
-const clock=new THREE.Clock();
-const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-const mats={road:mat(0x303b4b),sand:mat(0xe9c58d),side:mat(0xc9c5b7),white:mat(0xf4eee2),pink:new THREE.MeshStandardMaterial({color:0xff56b7,emissive:0x9d145c,emissiveIntensity:1.1}),cyan:new THREE.MeshStandardMaterial({color:0x39e8ff,emissive:0x087c9c,emissiveIntensity:1.1}),green:mat(0x167b50),leaf:mat(0x176b4d),trunk:mat(0x79513a),glass:new THREE.MeshStandardMaterial({color:0x102e43,metalness:.45,roughness:.2}),car:mat(0xff3f76,.35,.55),black:mat(0x11151c,.55),gold:mat(0xffd28a,.3,.4)};
-function box(w,h,d,material,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);m.castShadow=true;m.receiveShadow=true;return m}
-function cyl(rt,rb,h,material,x,y,z,parent=scene,segments=8){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);m.position.set(x,y,z);parent.add(m);m.castShadow=true;return m}
-function makePalm(x,z,scale=1){
- const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);
- const trunk=cyl(.18,.28,4.2,mats.trunk,0,2.1,0,g,7);trunk.rotation.z=-.12;
- const top=new THREE.Vector3(-.25,4.1,0);
- for(let i=0;i<8;i++){const a=i*Math.PI/4;const leaf=new THREE.Mesh(new THREE.ConeGeometry(.22,3.3,5),mats.leaf);leaf.position.set(top.x+Math.cos(a)*1.25,4.25-Math.abs(Math.sin(a))*.3,Math.sin(a)*1.25);leaf.rotation.z=-Math.cos(a)*.95;leaf.rotation.x=Math.sin(a)*.95;g.add(leaf)}
-}
-function makeBuilding(x,z,w,d,h,color,neon=false){
- const base=mat(color,.85);box(w,h,d,base,x,h/2,z);
- for(let yy=1.1;yy<h-.4;yy+=1.35)for(let xx=-w/2+.55;xx<w/2-.2;xx+=1.15){
-  const wm=new THREE.MeshStandardMaterial({color:0x8eddf0,emissive:night?0x257a9c:0x000000,emissiveIntensity:night?.8:0,roughness:.3});
-  box(.48,.62,.035,wm,x+xx,yy,z-d/2-.02);
- }
- if(neon){const sign=box(w*.7,.42,.12,Math.random()>.5?mats.pink:mats.cyan,x,h*.62,z-d/2-.09);sign.material=sign.material.clone();sign.material.emissiveIntensity=1.6}
-}
-function makeLamp(x,z){
- const pole=cyl(.055,.075,4.4,mat(0x293d4d,.4,.7),x,2.2,z,scene,8);
- const arm=box(.08,.08,.9,mat(0x293d4d,.4,.7),x,4.25,z-.35);
- const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),new THREE.MeshBasicMaterial({color:0xffe6a3}));bulb.position.set(x,4.08,z-.7);scene.add(bulb);
- const light=new THREE.PointLight(0xffc77d,0,13,2);light.position.copy(bulb.position);scene.add(light);lampLights.push(light);
-}
-function makeCar(){
- car=new THREE.Group();scene.add(car);
- body=new THREE.Group();car.add(body);
- box(2.05,.62,4.2,mats.car,0,.78,0,body);
- box(1.55,.65,2.05,mats.glass,0,1.35,-.18,body);
- box(1.9,.18,1.2,mats.car,0,1.05,1.4,body);
- for(const x of [-.78,.78])for(const z of [-1.35,1.35]){
-  const wheel=cyl(.43,.43,.28,mats.black,x,.48,z,body,16);wheel.rotation.z=Math.PI/2;
-  const hub=cyl(.2,.2,.3,mats.gold,x,.48,z,body,12);hub.rotation.z=Math.PI/2;
- }
- for(const x of [-.68,.68]){
-  const lamp=new THREE.SpotLight(0xc5efff,0,38,Math.PI/7,.5,1.4);lamp.position.set(x,1.05,-2.05);lamp.target.position.set(x*.9,.4,-13);body.add(lamp);body.add(lamp.target);headLights.push(lamp);
-  box(.42,.18,.04,mats.white,x,.83,-2.12,body);
-  box(.42,.18,.04,mat(0xff253c),x,.83,2.12,body);
- }
- car.position.set(0,0,0);
-}
-function createWorld(){
- scene=new THREE.Scene();scene.background=new THREE.Color(0xf5a77e);scene.fog=new THREE.Fog(0xf5a77e,65,260);
- camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
- renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
- scene.add(new THREE.HemisphereLight(0xbdeeff,0x80614c,2));
- const sun=new THREE.DirectionalLight(0xffd0a0,2.5);sun.position.set(-45,75,-35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-80;sun.shadow.camera.right=80;sun.shadow.camera.top=80;sun.shadow.camera.bottom=-80;scene.add(sun);
- // ocean, beach and long boulevard
- const ocean=box(500,.3,500,new THREE.MeshStandardMaterial({color:0x168ca9,roughness:.25,metalness:.15}),-185,-.35,0);
- box(500,.15,500,mats.sand,-70,-.2,0);
- // road along z, avenue and sidewalks
- box(24,.18,500,mats.road,0,-.08,0);
- box(1.2,.22,500,mats.side,-12.6,0,0);box(1.2,.22,500,mats.side,12.6,0,0);
- for(let z=-240;z<250;z+=12){box(.18,.025,5,mat(0xf5e7b6),0,.025,z)}
- // beach promenade
- box(7,.16,500,mat(0xd8b78b),-20,-.03,0);
- for(let z=-230;z<240;z+=15){
-  makePalm(-15,z,1+Math.sin(z)*.08);
-  if(z%30===0)makePalm(-25,z+8,.85);
-  makeLamp(10.8,z);
-  if(z%45===0){makeBuilding(25,z,12,15,8+Math.random()*12,[0xf1a58d,0xf4d2a4,0x8ab8bd][Math.floor(Math.random()*3)],true)}
- }
- // colorful art-deco blocks along city side
- for(let z=-230;z<240;z+=34){
-  makeBuilding(34,z,16,24,12+Math.random()*17,[0xffb18c,0x9ccbd0,0xf2d6ae,0xc3a7cb][Math.floor(Math.random()*4)],true);
-  makePalm(17,z+12,.8);
- }
- // beach umbrellas
- for(let z=-220;z<220;z+=22){
-  const pole=cyl(.045,.045,1.5,mats.white,-42,.75,z,scene,6);
-  const umbrella=new THREE.Mesh(new THREE.ConeGeometry(1.4,.45,10),Math.random()>.5?mats.pink:mats.cyan);umbrella.position.set(-42,1.65,z);umbrella.rotation.x=Math.PI;scene.add(umbrella);
-  box(2,.12,1,mat(0xf7f0df),-47,.3,z+3);
- }
- makeCar();
-}
-function updateLighting(){
- const bg=night?0x07172e:0xf5a77e;scene.background.setHex(bg);scene.fog.color.setHex(night?0x07172e:0xf5a77e);
- scene.fog.near=night?35:65;scene.fog.far=night?180:260;
- scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=night?.48:2});
- const dl=scene.children.find(o=>o.isDirectionalLight);if(dl){dl.intensity=night?.12:2.5;dl.color.setHex(night?0x789bff:0xffd0a0)}
- lampLights.forEach(l=>l.intensity=night?2.3:0);
- headLights.forEach(l=>l.intensity=lightsOn?(night?4:1.2):0);
-}
-function showToast(t){const el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1500)}
-function spark(pos){
- for(let i=0;i<10;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.07,5,5),new THREE.MeshBasicMaterial({color:i%2?0xffb34d:0x66eaff}));m.position.copy(pos);m.userData.v=new THREE.Vector3((Math.random()-.5)*5,Math.random()*4,(Math.random()-.5)*5);m.userData.life=.5+Math.random()*.3;scene.add(m);particles.push(m)}
-}
-function update(dt){
- if(!started)return;
- const accel=state.gas?24:0,braking=state.brake?36:0;
- state.speed+=accel*dt;state.speed-=braking*dt;
- if(!state.gas&&!state.brake)state.speed-=Math.sign(state.speed)*8*dt;
- if(state.nitro&&state.gas)state.speed+=40*dt;
- state.speed=THREE.MathUtils.clamp(state.speed,-12, state.nitro?64:42);
- const turn=(state.right?1:0)-(state.left?1:0);
- state.steer=THREE.MathUtils.damp(state.steer,turn,.16,dt);
- const speedFactor=.25+Math.min(Math.abs(state.speed)/30,1);
- state.heading+=state.steer*1.5*speedFactor*dt*Math.sign(state.speed||1);
- car.rotation.y=state.heading;
- const forward=new THREE.Vector3(Math.sin(state.heading),0,-Math.cos(state.heading));
- car.position.addScaledVector(forward,state.speed*dt*.55);
- // Stay on the coastal boulevard; collide with curbs and city props
- const off=Math.abs(car.position.x);
- if(off>10.2){car.position.x=Math.sign(car.position.x)*10.2;state.speed*= -.22;body.position.y=.12;spark(car.position.clone().add(new THREE.Vector3(0,.7,0)));showToast('碰撞！车速已衰减')}
- // Soft boundaries of the explorable strip, wrap the road for endless cruising
- if(car.position.z<-245)car.position.z=245;if(car.position.z>245)car.position.z=-245;
- // camera follow
- const desired=car.position.clone().add(new THREE.Vector3(Math.sin(state.heading)*8,5.3,Math.cos(state.heading)*8+7));
- camera.position.lerp(desired,1-Math.exp(-4*dt));
- camera.lookAt(car.position.clone().add(new THREE.Vector3(0,1,-5)));
- body.position.y=THREE.MathUtils.damp(body.position.y,0,9,dt);
- document.querySelector('#speed').textContent=String(Math.round(Math.abs(state.speed)*3.6)).padStart(3,'0');
- for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.position.addScaledVector(p.userData.v,dt);p.userData.v.y-=8*dt;p.userData.life-=dt;if(p.userData.life<=0){scene.remove(p);p.geometry.dispose();p.material.dispose();particles.splice(i,1)}}
-}
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);update(dt);renderer.render(scene,camera)}
-function bindHold(id,key){const el=document.getElementById(id);const down=e=>{e.preventDefault();state[key]=true;el.classList.add('active')};const up=e=>{e.preventDefault();state[key]=false;el.classList.remove('active')};el.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up))}
-['left','right','gas','brake','nitro'].forEach(id=>bindHold(id,id));
-document.querySelector('#startBtn').addEventListener('click',()=>{started=true;document.querySelector('#start').style.display='none';showToast('海岸线已开放 · 尽情兜风')});
-document.querySelector('#settingBtn').onclick=()=>document.querySelector('#panel').style.display='flex';
-document.querySelector('#closePanel').onclick=()=>document.querySelector('#panel').style.display='none';
-document.querySelector('#timeBtn').onclick=()=>{night=!night;updateLighting();document.querySelector('#timeBtn').textContent=night?'切换：返回黄金日落':'切换：黄金日落 / 霓虹夜景';showToast(night?'霓虹夜景已开启':'黄金日落已开启')};
-document.querySelector('#headBtn').onclick=()=>{lightsOn=!lightsOn;updateLighting();document.querySelector('#headBtn').textContent='车头灯：'+(lightsOn?'开启':'关闭')};
-document.querySelector('#fullBtn').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')state.gas=true;if(k==='s'||k==='arrowdown')state.brake=true;if(k==='a'||k==='arrowleft')state.left=true;if(k==='d'||k==='arrowright')state.right=true;if(k==='shift')state.nitro=true;if(k==='n'){night=!night;updateLighting()}});
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')state.gas=false;if(k==='s'||k==='arrowdown')state.brake=false;if(k==='a'||k==='arrowleft')state.left=false;if(k==='d'||k==='arrowright')state.right=false;if(k==='shift')state.nitro=false});
-addEventListener('resize',()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
-try{createWorld();updateLighting();animate();document.querySelector('#loading').style.display='none'}catch(err){document.querySelector('#loading').textContent='无法启动 3D 场景：'+err.message;console.error(err)}
-</script>
+
+    <div id="canvas-container"></div>
+
+    <!-- 菜单/车库选择界面 -->
+    <div id="menu-overlay">
+        <div class="menu-title">GT APEX 3D</div>
+        <div class="menu-subtitle">Professional Racing Simulator</div>
+
+        <div class="menu-section">
+            <div class="menu-label">选择赛车 (Select Vehicle)</div>
+            <div class="card-grid" id="car-grid">
+                <div class="select-card selected" onclick="selectCar(0)">
+                    <h3>GT-R NISMO GT</h3>
+                    <p>全时四驱 | 弯道极限高 | 稳健易控</p>
+                </div>
+                <div class="select-card" onclick="selectCar(1)">
+                    <h3>Ferrari 488 Pista</h3>
+                    <p>中置后驱 | 极速敏捷 | 赛道利器</p>
+                </div>
+                <div class="select-card" onclick="selectCar(2)">
+                    <h3>Mustang GT3</h3>
+                    <p>前置大马力 | 强劲扭矩 | 漂移乐趣</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-section">
+            <div class="menu-label">选择赛道与氛围 (Select Track & Environment)</div>
+            <div class="card-grid" id="track-grid">
+                <div class="select-card selected" onclick="selectTrack(0)">
+                    <h3>箱根山道 (Hakone)</h3>
+                    <p>发卡弯与陡坡 | 晴朗正午</p>
+                </div>
+                <div class="select-card" onclick="selectTrack(1)">
+                    <h3>东京都市高架 (Tokyo)</h3>
+                    <p>大直道与立交 | 都市夜赛</p>
+                </div>
+                <div class="select-card" onclick="selectTrack(2)">
+                    <h3>托斯卡纳田野 (Tuscany)</h3>
+                    <p>高速S弯与丘陵 | 黄金日落</p>
+                </div>
+            </div>
+        </div>
+
+        <button class="start-btn" onclick="startGame()">驶入赛道 (Start Race)</button>
+    </div>
+
+    <!-- 游戏内HUD -->
+    <div id="top-bar" class="glass-panel" style="display:none;">
+        <button class="hud-btn" onclick="toggleCamera()">视角 [V]</button>
+        <button class="hud-btn" id="btn-line" onclick="toggleLine()">辅助线: 开</button>
+        <button class="hud-btn" id="btn-gear" onclick="toggleGearMode()">手动挡 [MT]</button>
+        <button class="hud-btn" onclick="resetCar()">复位 [R]</button>
+        <button class="hud-btn" onclick="exitToMenu()">车库 [ESC]</button>
+    </div>
+
+    <div id="minimap-container" style="display:none;">
+        <canvas id="minimap" width="140" height="140"></canvas>
+    </div>
+
+    <div id="telemetry-hud" class="glass-panel" style="display:none;">
+        <div class="telemetry-row"><span>单圈计时</span><span id="lap-time" class="telemetry-val">00:00.00</span></div>
+        <div class="telemetry-row"><span>最快圈速</span><span id="best-time" class="telemetry-val">--:--.--</span></div>
+        <div class="telemetry-row"><span>G值动态</span></div>
+        <div id="g-ball-container"><div id="g-dot"></div></div>
+    </div>
+
+    <div id="dash-hud" class="glass-panel" style="display:none;">
+        <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+            <div id="gear-display" class="gear-text">1</div>
+            <div>
+                <span id="speed-display" class="speed-text">0</span>
+                <span class="speed-unit">KM/H</span>
+            </div>
+        </div>
+        <div id="rpm-bar-bg"><div id="rpm-bar-fill"></div></div>
+    </div>
+
+    <!-- 手机横屏优化触控区 -->
+    <div id="touch-controls" style="display:none;">
+        <div class="touch-group">
+            <div id="steering-wheel-area">
+                <div id="steering-knob"></div>
+            </div>
+        </div>
+        <div class="touch-group">
+            <div id="mt-controls" style="display:flex; flex-direction:column; gap:10px; margin-right:5px;">
+                <button class="touch-btn" style="width:55px; height:55px; font-size:14px;" onclick="shiftGear(1)">升挡 ▲</button>
+                <button class="touch-btn" style="width:55px; height:55px; font-size:14px;" onclick="shiftGear(-1)">降挡 ▼</button>
+            </div>
+            <div class="touch-btn pedal-btn" id="brake-btn">制动</div>
+            <div class="touch-btn pedal-btn" id="accel-btn">油门</div>
+        </div>
+    </div>
+
+    <div id="countdown-overlay">3</div>
+
+    <!-- 引入 Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // --- 核心全局变量 ---
+        let scene, camera, renderer, audioCtx;
+        let currentCarIdx = 0, currentTrackIdx = 0;
+        let gameState = 'MENU'; // MENU, COUNTDOWN, RACING
+        let carMesh, wheels = [], carBodyGroup;
+        let trackSpline, trackMeshGroup;
+        
+        // 车辆物理状态
+        const carPhysics = {
+            pos: new THREE.Vector3(0, 0, 0),
+            vel: new THREE.Vector3(0, 0, 0),
+            speed: 0,           // km/h
+            maxSpeed: 290,
+            accelPower: 0.18,
+            brakingPower: 0.35,
+            friction: 0.985,
+            steerAngle: 0,
+            maxSteer: 0.52,     // 柔和转向角
+            heading: 0,
+            wheelAngle: 0,
+            gear: 1,
+            maxGears: 6,
+            rpm: 800,
+            maxRpm: 8500,
+            isManual: false,
+            engineSound: null
+        };
+
+        // 操控输入
+        const input = {
+            throttle: 0,
+            brake: 0,
+            steer: 0, // -1 到 1
+            handbrake: false
+        };
+
+        // 设置与辅助
+        let cameraMode = 0; // 0: 追尾(近), 1: 追尾(远), 2: 引擎盖, 3: 车顶
+        let showLine = true;
+        let lapStartTime = 0, currentLapTime = 0, bestLapTime = Infinity;
+        let trackProgress = 0;
+
+        // 车辆配置库
+        const carConfigs = [
+            { name: "GT-R NISMO GT", maxSpeed: 285, accel: 0.19, grip: 0.99, color: 0x1e3a8a, drivetrain: 'AWD' },
+            { name: "Ferrari 488 Pista", maxSpeed: 315, accel: 0.22, grip: 0.97, color: 0xdc2626, drivetrain: 'RWD' },
+            { name: "Mustang GT3", maxSpeed: 295, accel: 0.21, grip: 0.95, color: 0xf59e0b, drivetrain: 'RWD' }
+        ];
+
+        // 赛道配置库
+        const trackConfigs = [
+            { name: "箱根山道", type: 'mountain', skyColor: 0x87ceeb, lightColor: 0xffffff, fogColor: 0xcce0ff },
+            { name: "东京都市高架", type: 'city', skyColor: 0x050814, lightColor: 0x38bdf8, fogColor: 0x050814 },
+            { name: "托斯卡纳田野", type: 'tuscany', skyColor: 0xfdba74, lightColor: 0xffedd5, fogColor: 0xfed7aa }
+        ];
+
+        // 初始化
+        window.addEventListener('load', () => {
+            initThree();
+            initAudio();
+            initEvents();
+            animate();
+        });
+
+        function initThree() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0xcce0ff, 0.0015);
+
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.5, 3000);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.2;
+            container.appendChild(renderer.domElement);
+
+            // 基础灯光
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+            dirLight.position.set(200, 400, 200);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.near = 0.5;
+            dirLight.shadow.camera.far = 1500;
+            const d = 300;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            scene.add(dirLight);
+
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function initAudio() {
+            // Web Audio API 合成引擎声浪
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            audioCtx = new AudioContext();
+        }
+
+        function playEngineSound() {
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            if (carPhysics.engineSound) return;
+
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                const filter = audioCtx.createBiquadFilter();
+
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(60, audioCtx.currentTime);
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(400, audioCtx.currentTime);
+
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+
+                carPhysics.engineSound = { osc, filter, gain };
+            } catch(e) { console.log(e); }
+        }
+
+        function stopEngineSound() {
+            if (carPhysics.engineSound) {
+                try { carPhysics.engineSound.osc.stop(); } catch(e){}
+                carPhysics.engineSound = null;
+            }
+        }
+
+        function updateEngineSound() {
+            if (!carPhysics.engineSound || !audioCtx) return;
+            const rpmNorm = carPhysics.rpm / carPhysics.maxRpm;
+            const freq = 50 + rpmNorm * 350;
+            carPhysics.engineSound.osc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.05);
+            carPhysics.engineSound.filter.frequency.setTargetAtTime(200 + rpmNorm * 1200, audioCtx.currentTime, 0.05);
+            carPhysics.engineSound.gain.gain.setTargetAtTime(0.03 + rpmNorm * 0.07, audioCtx.currentTime, 0.05);
+        }
+
+        // --- 菜单逻辑 ---
+        function selectCar(idx) {
+            currentCarIdx = idx;
+            document.querySelectorAll('#car-grid .select-card').forEach((el, i) => {
+                el.classList.toggle('selected', i === idx);
+            });
+        }
+
+        function selectTrack(idx) {
+            currentTrackIdx = idx;
+            document.querySelectorAll('#track-grid .select-card').forEach((el, i) => {
+                el.classList.toggle('selected', i === idx);
+            });
+        }
+
+        function startGame() {
+            document.getElementById('menu-overlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('menu-overlay').style.display = 'none';
+                document.getElementById('top-bar').style.display = 'flex';
+                document.getElementById('minimap-container').style.display = 'block';
+                document.getElementById('telemetry-hud').style.display = 'flex';
+                document.getElementById('dash-hud').style.display = 'flex';
+                document.getElementById('touch-controls').style.display = 'flex';
+
+                buildEnvironment();
+                buildCar();
+                playEngineSound();
+
+                startCountdown();
+            }, 400);
+        }
+
+        function exitToMenu() {
+            gameState = 'MENU';
+            stopEngineSound();
+            document.getElementById('menu-overlay').style.display = 'flex';
+            document.getElementById('menu-overlay').style.opacity = '1';
+            document.getElementById('top-bar').style.display = 'none';
+            document.getElementById('minimap-container').style.display = 'none';
+            document.getElementById('telemetry-hud').style.display = 'none';
+            document.getElementById('dash-hud').style.display = 'none';
+            document.getElementById('touch-controls').style.display = 'none';
+
+            if (trackMeshGroup) scene.remove(trackMeshGroup);
+            if (carMesh) scene.remove(carMesh);
+        }
+
+        function startCountdown() {
+            gameState = 'COUNTDOWN';
+            const cdEl = document.getElementById('countdown-overlay');
+            cdEl.style.display = 'flex';
+            let count = 3;
+            cdEl.innerText = count;
+
+            const timer = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    cdEl.innerText = count;
+                } else if (count === 0) {
+                    cdEl.innerText = "GO!";
+                } else {
+                    clearInterval(timer);
+                    cdEl.style.display = 'none';
+                    gameState = 'RACING';
+                    lapStartTime = performance.now();
+                }
+            }, 1000);
+        }
+
+        // --- 赛道与环境构建 (程序化生成) ---
+        function buildEnvironment() {
+            if (trackMeshGroup) scene.remove(trackMeshGroup);
+            trackMeshGroup = new THREE.Group();
+
+            const cfg = trackConfigs[currentTrackIdx];
+            scene.background = new THREE.Color(cfg.skyColor);
+            scene.fog.color = new THREE.Color(cfg.fogColor);
+
+            // 根据赛道生成样条曲线
+            let points = [];
+            if (cfg.type === 'mountain') {
+                // 箱根山道：发卡弯、上下坡
+                points = [
+                    new THREE.Vector3(0, 0, 0),
+                    new THREE.Vector3(0, 0, -300),
+                    new THREE.Vector3(150, 20, -450),
+                    new THREE.Vector3(300, 40, -300),
+                    new THREE.Vector3(300, 50, -100),
+                    new THREE.Vector3(150, 70, 0),
+                    new THREE.Vector3(0, 60, 150),
+                    new THREE.Vector3(-200, 40, 250),
+                    new THREE.Vector3(-300, 20, 100),
+                    new THREE.Vector3(-150, 5, -100)
+                ];
+            } else if (cfg.type === 'city') {
+                // 东京都市高架：超长直道、立交
+                points = [
+                    new THREE.Vector3(0, 0, 0),
+                    new THREE.Vector3(0, 0, -500),
+                    new THREE.Vector3(200, 15, -700),
+                    new THREE.Vector3(400, 30, -500),
+                    new THREE.Vector3(400, 20, -200),
+                    new THREE.Vector3(200, 10, 0),
+                    new THREE.Vector3(0, 0, 200)
+                ];
+            } else {
+                // 托斯卡纳田野：S弯、丘陵
+                points = [
+                    new THREE.Vector3(0, 0, 0),
+                    new THREE.Vector3(100, 10, -250),
+                    new THREE.Vector3(-100, 25, -450),
+                    new THREE.Vector3(-250, 15, -300),
+                    new THREE.Vector3(-150, 5, -100),
+                    new THREE.Vector3(-50, 0, 100)
+                ];
+            }
+
+            trackSpline = new THREE.CatmullRomCurve3(points, true, 'centripetal', 0.15);
+
+            // 生成路面几何
+            const tubeGeo = new THREE.TubeGeometry(trackSpline, 300, 14, 6, true);
+            const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+            const roadMesh = new THREE.Mesh(tubeGeo, roadMat);
+            roadMesh.receiveShadow = true;
+            trackMeshGroup.add(roadMesh);
+
+            // 地面地形烘托
+            const planeGeo = new THREE.PlaneGeometry(3000, 3000, 64, 64);
+            const planeMat = new THREE.MeshStandardMaterial({ 
+                color: cfg.type === 'city' ? 0x0f172a : (cfg.type === 'mountain' ? 0x14361e : 0x363014),
+                roughness: 0.9 
+            });
+            const plane = new THREE.Mesh(planeGeo, planeMat);
+            plane.rotation.x = -Math.PI / 2;
+            plane.position.y = -15;
+            plane.receiveShadow = true;
+            trackMeshGroup.add(plane);
+
+            scene.add(trackMeshGroup);
+
+            // 重置车辆位置到起点
+            const startPt = trackSpline.getPointAt(0);
+            const nextPt = trackSpline.getPointAt(0.01);
+            carPhysics.pos.copy(startPt);
+            carPhysics.pos.y += 1.5;
+            carPhysics.speed = 0;
+            carPhysics.gear = 1;
+            carPhysics.rpm = 800;
+            const dir = new THREE.Vector3().subVectors(nextPt, startPt).normalize();
+            carPhysics.heading = Math.atan2(dir.x, dir.z);
+        }
+
+        // --- 车辆模型构建 ---
+        function buildCar() {
+            if (carMesh) scene.remove(carMesh);
+            carMesh = new THREE.Group();
+            carBodyGroup = new THREE.Group();
+
+            const cfg = carConfigs[currentCarIdx];
+
+            // 车身
+            const bodyGeo = new THREE.BoxGeometry(2.0, 0.8, 4.4);
+            const bodyMat = new THREE.MeshStandardMaterial({ color: cfg.color, metalness: 0.85, roughness: 0.2 });
+            const body = new THREE.Mesh(bodyGeo, bodyMat);
+            body.position.y = 0.6;
+            body.castShadow = true;
+            carBodyGroup.add(body);
+
+            // 车顶舱
+            const cabinGeo = new THREE.BoxGeometry(1.6, 0.6, 2.2);
+            const cabinMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.9, roughness: 0.1 });
+            const cabin = new THREE.Mesh(cabinGeo, cabinMat);
+            cabin.position.set(0, 1.2, -0.2);
+            cabin.castShadow = true;
+            carBodyGroup.add(cabin);
+
+            // 车轮
+            wheels = [];
+            const wheelGeo = new THREE.CylinderGeometry(0.4, 0.4, 0.3, 24);
+            wheelGeo.rotateZ(Math.PI / 2);
+            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.5 });
+            const wheelPositions = [
+                new THREE.Vector3(-1.0, 0.4, 1.4),  // 左前
+                new THREE.Vector3(1.0, 0.4, 1.4),   // 右前
+                new THREE.Vector3(-1.0, 0.4, -1.4), // 左后
+                new THREE.Vector3(1.0, 0.4, -1.4)   // 右后
+            ];
+
+            wheelPositions.forEach((pos, i) => {
+                const wheel = new THREE.Mesh(wheelGeo, wheelMat);
+                wheel.position.copy(pos);
+                wheel.castShadow = true;
+                carBodyGroup.add(wheel);
+                wheels.push(wheel);
+            });
+
+            carMesh.add(carBodyGroup);
+            scene.add(carMesh);
+        }
+
+        // --- 核心物理与更新循环 ---
+        function updatePhysics(delta) {
+            if (gameState !== 'RACING') return;
+
+            const cfg = carConfigs[currentCarIdx];
+
+            // 1. 输入处理 (平滑滤波，彻底消除突兀冲感)
+            const targetThrottle = input.throttle;
+            const targetBrake = input.brake;
+            const targetSteer = input.steer;
+
+            // 柔化转向响应
+            const steerSpeed = 6.0;
+            carPhysics.steerAngle += (targetSteer * carPhysics.maxSteer - carPhysics.steerAngle) * Math.min(1, steerSpeed * delta);
+
+            // 动力学计算
+            if (targetThrottle > 0) {
+                carPhysics.speed += targetThrottle * cfg.accel * 3.5;
+                carPhysics.rpm += targetThrottle * 400;
+            } else {
+                carPhysics.speed -= 0.15; // 自然阻力
+                carPhysics.rpm -= 250;
+            }
+
+            if (targetBrake > 0) {
+                carPhysics.speed -= targetBrake * carPhysics.brakingPower * 5;
+                carPhysics.rpm -= 300;
+            }
+
+            // 滚动阻力与极速限制
+            carPhysics.speed *= carPhysics.friction;
+            carPhysics.speed = Math.max(0, Math.min(carPhysics.speed, cfg.maxSpeed));
+            carPhysics.rpm = Math.max(800, Math.min(carPhysics.rpm, carPhysics.maxRpm));
+
+            // 自动挡/手动挡换挡逻辑
+            if (!carPhysics.isManual) {
+                if (carPhysics.speed > carPhysics.gear * 50 && carPhysics.gear < carPhysics.maxGears) {
+                    carPhysics.gear++;
+                    carPhysics.rpm = 4000;
+                } else if (carPhysics.speed < (carPhysics.gear - 1) * 45 && carPhysics.gear > 1) {
+                    carPhysics.gear--;
+                    carPhysics.rpm = 6500;
+                }
+            }
+
+            // 转向带来车身偏航
+            const turnRate = (carPhysics.speed / cfg.maxSpeed) * 1.8;
+            carPhysics.heading += carPhysics.steerAngle * turnRate * delta;
+
+            // 移动车辆位置
+            const forward = new THREE.Vector3(Math.sin(carPhysics.heading), 0, Math.cos(carPhysics.heading));
+            carPhysics.pos.addScaledVector(forward, carPhysics.speed * delta * 0.4);
+
+            // 实时贴合赛道高度（样条曲线高度采样）
+            let closestParam = 0;
+            let minDist = Infinity;
+            // 简单估算在样条上的最近位置
+            for (let t = 0; t <= 1; t += 0.05) {
+                const pt = trackSpline.getPointAt(t);
+                const d = pt.distanceTo(carPhysics.pos);
+                if (d < minDist) {
+                    minDist = d;
+                    closestParam = t;
+                }
+            }
+            trackProgress = closestParam;
+            const targetTrackPt = trackSpline.getPointAt(closestParam);
+            carPhysics.pos.y = targetTrackPt.y + 1.2;
+
+            // 更新 Mesh 变换
+            carMesh.position.copy(carPhysics.pos);
+            carMesh.rotation.y = carPhysics.heading;
+
+            // 车轮转向及滚动动画
+            if (wheels.length >= 4) {
+                wheels[0].rotation.y = carPhysics.steerAngle;
+                wheels[1].rotation.y = carPhysics.steerAngle;
+                wheels.forEach(w => w.rotation.x += carPhysics.speed * 0.05 * delta);
+            }
+
+            // 车身轻微倾斜仿真
+            if (carBodyGroup) {
+                carBodyGroup.rotation.z = -carPhysics.steerAngle * (carPhysics.speed / cfg.maxSpeed) * 0.4;
+                carBodyGroup.rotation.x = -targetBrake * 0.05 + targetThrottle * 0.03;
+            }
+
+            // 更新计时与HUD
+            const elapsed = (performance.now() - lapStartTime) / 1000;
+            currentLapTime = elapsed;
+            document.getElementById('lap-time').innerText = formatTime(currentLapTime);
+
+            document.getElementById('speed-display').innerText = Math.floor(carPhysics.speed);
+            document.getElementById('gear-display').innerText = carPhysics.gear;
+            const rpmPct = (carPhysics.rpm / carPhysics.maxRpm) * 100;
+            document.getElementById('rpm-bar-fill').style.width = rpmPct + '%';
+
+            // 更新G值球
+            const gDot = document.getElementById('g-dot');
+            const gX = 26 + carPhysics.steerAngle * 30;
+            const gY = 26 - (targetThrottle - targetBrake) * 20;
+            gDot.style.transform = `translate(${gX-26}px, ${gY-26}px)`;
+
+            updateEngineSound();
+            updateCamera();
+            drawMinimap();
+        }
+
+        function updateCamera() {
+            if (!carMesh) return;
+            const idealOffset = new THREE.Vector3();
+            const idealLookat = carMesh.position.clone().add(new THREE.Vector3(0, 1, 0));
+
+            const offsetDist = 7 + (carPhysics.speed / 100) * 1.5;
+
+            if (cameraMode === 0) {
+                // 近距离追尾
+                idealOffset.set(0, 2.5, -offsetDist);
+            } else if (cameraMode === 1) {
+                // 远距离追尾
+                idealOffset.set(0, 4.5, -offsetDist * 1.4);
+            } else if (cameraMode === 2) {
+                // 引擎盖视角
+                idealOffset.set(0, 1.2, 1.2);
+            } else {
+                // 车顶视角
+                idealOffset.set(0, 2.2, -1.0);
+            }
+
+            idealOffset.applyAxisAngle(new THREE.Vector3(0, 1, 0), carPhysics.heading);
+            const targetPos = carMesh.position.clone().add(idealOffset);
+
+            camera.position.lerp(targetPos, 0.2);
+            camera.lookAt(idealLookat);
+        }
+
+        function drawMinimap() {
+            const canvas = document.getElementById('minimap');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, 140, 140);
+
+            if (!trackSpline) return;
+
+            // 绘制赛道缩略图
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            const samples = 100;
+            for (let i = 0; i <= samples; i++) {
+                const t = i / samples;
+                const pt = trackSpline.getPointAt(t);
+                // 映射坐标到 140x140 画布
+                const x = 70 + (pt.x / 450) * 55;
+                const y = 70 + (pt.z / 450) * 55;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // 绘制车辆位置
+            const carPt = carPhysics.pos;
+            const cx = 70 + (carPt.x / 450) * 55;
+            const cy = 70 + (carPt.z / 450) * 55;
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function formatTime(sec) {
+            const mins = Math.floor(sec / 60);
+            const secs = Math.floor(sec % 60);
+            const ms = Math.floor((sec % 1) * 100);
+            return `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}.${ms.toString().padStart(2,'0')}`;
+        }
+
+        // --- 交互与按键事件绑定 ---
+        function initEvents() {
+            // 键盘事件
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowUp' || e.key === 'w') input.throttle = 1;
+                if (e.key === 'ArrowDown' || e.key === 's') input.brake = 1;
+                if (e.key === 'ArrowLeft' || e.key === 'a') input.steer = -1;
+                if (e.key === 'ArrowRight' || e.key === 'd') input.steer = 1;
+                if (e.key === 'v' || e.key === 'V') toggleCamera();
+                if (e.key === 'r' || e.key === 'R') resetCar();
+                if (e.key === 'l' || e.key === 'L') toggleLine();
+                if (e.key === 'g' || e.key === 'G') toggleGearMode();
+                if (e.key === 'Escape') exitToMenu();
+            });
+
+            window.addEventListener('keyup', (e) => {
+                if (e.key === 'ArrowUp' || e.key === 'w') input.throttle = 0;
+                if (e.key === 'ArrowDown' || e.key === 's') input.brake = 0;
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'ArrowRight' || e.key === 'd') input.steer = 0;
+            });
+
+            // 手机横屏触控绑定
+            const accelBtn = document.getElementById('accel-btn');
+            const brakeBtn = document.getElementById('brake-btn');
+
+            accelBtn.addEventListener('touchstart', (e) => { e.preventDefault(); input.throttle = 1; });
+            accelBtn.addEventListener('touchend', (e) => { e.preventDefault(); input.throttle = 0; });
+            accelBtn.addEventListener('mousedown', () => { input.throttle = 1; });
+            accelBtn.addEventListener('mouseup', () => { input.throttle = 0; });
+
+            brakeBtn.addEventListener('touchstart', (e) => { e.preventDefault(); input.brake = 1; });
+            brakeBtn.addEventListener('touchend', (e) => { e.preventDefault(); input.brake = 0; });
+            brakeBtn.addEventListener('mousedown', () => { input.brake = 1; });
+            brakeBtn.addEventListener('mouseup', () => { input.brake = 0; });
+
+            // 虚拟方向盘触摸滑动交互 (左侧半圆滑动手柄)
+            const wheelArea = document.getElementById('steering-wheel-area');
+            const knob = document.getElementById('steering-knob');
+            let isSteeringTouch = false;
+            let wheelCenterX = 0, wheelCenterY = 0;
+
+            wheelArea.addEventListener('touchstart', (e) => {
+                isSteeringTouch = true;
+                const rect = wheelArea.getBoundingClientRect();
+                wheelCenterX = rect.left + rect.width / 2;
+                wheelCenterY = rect.top + rect.height / 2;
+                handleWheelMove(e.touches[0].clientX);
+            });
+
+            window.addEventListener('touchmove', (e) => {
+                if (!isSteeringTouch) return;
+                for (let i = 0; i < e.touches.length; i++) {
+                    handleWheelMove(e.touches[i].clientX);
+                }
+            });
+
+            window.addEventListener('touchend', () => {
+                isSteeringTouch = false;
+                input.steer = 0;
+                knob.style.transform = `translate(0px, 0px)`;
+            });
+
+            function handleWheelMove(clientX) {
+                const deltaX = clientX - wheelCenterX;
+                const maxRange = 55;
+                const clampedX = Math.max(-maxRange, Math.min(maxRange, deltaX));
+                knob.style.transform = `translate(${clampedX}px, 0px)`;
+                input.steer = clampedX / maxRange; // -1 到 1 线性映射
+            }
+        }
+
+        // --- 辅助功能函数 ---
+        function toggleCamera() {
+            cameraMode = (cameraMode + 1) % 4;
+        }
+
+        function toggleLine() {
+            showLine = !showLine;
+            document.getElementById('btn-line').innerText = `辅助线: ${showLine ? '开' : '关'}`;
+        }
+
+        function toggleGearMode() {
+            carPhysics.isManual = !carPhysics.isManual;
+            document.getElementById('btn-gear').innerText = `手动挡 [${carPhysics.isManual ? 'MT' : 'AT'}]`;
+            document.getElementById('mt-controls').style.display = carPhysics.isManual ? 'flex' : 'none';
+        }
+
+        function shiftGear(dir) {
+            if (!carPhysics.isManual) return;
+            if (dir > 0 && carPhysics.gear < carPhysics.maxGears) carPhysics.gear++;
+            if (dir < 0 && carPhysics.gear > 1) carPhysics.gear--;
+        }
+
+        function resetCar() {
+            const startPt = trackSpline.getPointAt(trackProgress);
+            const nextPt = trackSpline.getPointAt((trackProgress + 0.01) % 1);
+            carPhysics.pos.copy(startPt);
+            carPhysics.pos.y += 1.5;
+            carPhysics.speed = 0;
+            const d = new THREE.Vector3().subVectors(nextPt, startPt).normalize();
+            carPhysics.heading = Math.atan2(d.x, d.z);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // 主渲染循环
+        let lastTime = 0;
+        function animate(timestamp = 0) {
+            requestAnimationFrame(animate);
+            const delta = Math.min((timestamp - lastTime) / 1000, 0.1);
+            lastTime = timestamp;
+
+            if (gameState === 'RACING' || gameState === 'COUNTDOWN') {
+                updatePhysics(delta);
+            }
+
+            renderer.render(scene, camera);
+        }
+    </script>
 </body>
 </html>
